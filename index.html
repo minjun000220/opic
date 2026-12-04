@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OPIc 모의고사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and focused like a real test booth
+   IDEA a speaking-test booth: interviewer screen on the left, your answer sheet and mic on the right
+   PICTURE drawn interviewer at a desk with live sound bars, plus a 15-cell progress strip
+   COLOUR white / night ink, cobalt band dominant, coral for recording, soft sky support
+   TYPE IBM Plex Sans KR 700 for titles + 400 for text
+   LAYOUT laptop: booth | answer sheet side by side; phone: strip, booth, answer, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1117);--ink:light-dark(#14161c,#eef0f5);--mute:light-dark(#5b6170,#9aa1b2);--line:light-dark(#dfe2ea,#2a2f3b);--soft:light-dark(#eef1ff,#171c2a);--blue:light-dark(#2340e8,#5f77ff);--deep:light-dark(#1b2fb0,#121a45);--coral:#ff5a3c;--ok:light-dark(#0f8a5f,#3fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--deep);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 6px}
+header p{margin:6px 0 0;color:#c9d1ff;font-size:15px}
+.clock{font-size:15px;color:#c9d1ff;white-space:nowrap}
+.clock b{font-size:28px;color:#fff;font-variant-numeric:tabular-nums;margin-left:8px}
+.strip{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-top:18px}
+.strip i{height:10px;border-radius:2px;background:rgba(255,255,255,.18)}
+.strip i.done{background:#8ea0ff}.strip i.now{background:var(--coral)}
+.strip i.sep{outline:2px solid rgba(255,255,255,.5);outline-offset:1px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,36px);align-items:stretch}
+.panel{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px);background:var(--bg)}
+.booth{background:var(--soft);border:0;display:flex;flex-direction:column;gap:14px;min-height:420px}
+.booth svg{width:100%;height:auto;display:block;border-radius:10px}
+.qno{font-size:15px;color:var(--mute)}
+.qno b{font-size:40px;line-height:1;color:var(--blue);margin-right:6px;font-variant-numeric:tabular-nums}
+.qtext{font-size:18px;line-height:1.5;background:var(--bg);border-radius:10px;padding:14px 16px;border:1px solid var(--line)}
+.qtext.hide{color:var(--mute);font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,textarea:focus-visible,input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500}
+.pri:hover{filter:brightness(1.08)}
+.mic{display:inline-flex;align-items:center;gap:10px;background:var(--coral);border-color:var(--coral);color:#fff;font-weight:500;padding:0 22px;min-height:52px;border-radius:26px}
+.mic.on{animation:pulse 1.4s infinite}
+.mic svg{width:18px;height:18px}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--coral) 25%,transparent)}}
+textarea{width:100%;min-height:200px;font:inherit;font-size:16px;line-height:1.6;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.partial{color:var(--mute);font-style:italic;min-height:1.6em;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tip{font-size:14px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;cursor:pointer;font-size:15px}
+.chips input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.steps{display:grid;gap:22px}
+.lv{display:grid;gap:8px}
+.lv span{border-radius:10px;align-items:flex-start;padding:10px 14px;line-height:1.45}
+.lv span b{display:inline-block;width:1.6em;flex:none}
+.note{font-size:13px;color:var(--mute)}
+.scale{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:18px 0 6px}
+.scale div{text-align:center;font-size:13px;padding:10px 0;border-radius:6px;background:var(--soft);color:var(--mute);font-weight:500}
+.scale div.hit{background:var(--coral);color:#fff}
+.big{font-size:clamp(56px,9vw,96px);font-weight:700;line-height:1;color:var(--blue);letter-spacing:-.03em}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+ul{margin:6px 0 0;padding-left:20px}
+.qa{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.qa .ans{white-space:pre-wrap;font-size:15px}
+.qa .better{white-space:pre-wrap;font-size:15px;background:var(--soft);border-radius:10px;padding:12px 14px}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:12px;background:var(--soft);color:var(--blue);font-weight:500;white-space:nowrap}
+.hist{font-size:14px;color:var(--mute)}
+.load{display:flex;gap:10px;align-items:center;color:var(--mute)}
+.spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bars rect{transform-origin:center bottom;transform-box:fill-box}
+.talk .bars rect{animation:eq .7s ease-in-out infinite alternate}
+@keyframes eq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.talk .bars rect,.mic.on,.spin{animation:none}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.booth{min-height:0}.qa{grid-template-columns:minmax(0,1fr)}.scale div{font-size:11px;padding:8px 0}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>OPIc 모의고사</h1><p id="sub">서베이 → 자가평가 → 15문항 실전 → AI 등급 리포트</p></div>
+  <div class="clock" id="clockBox" hidden>남은 시간<b id="clock">40:00</b></div>
+  <div class="strip" id="strip" style="flex-basis:100%"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<!-- STEP 1: background survey -->
+<section id="vSurvey" class="grid">
+  <div class="panel booth" aria-hidden="true"><svg id="art1" viewBox="0 0 400 300"></svg>
+    <p class="tip" style="margin:0">실제 시험처럼 질문은 음성으로만 나옵니다. 답은 마이크로 말하거나(받아쓰기), 직접 타이핑해도 됩니다. 문항당 1~2분, 전체 40분.</p></div>
+  <form class="panel steps" id="fSurvey">
+    <div><h2>Background Survey</h2><p class="note" style="margin:0">고른 주제에서 Q2~Q10 문제가 출제됩니다. 3개 이상 골라 주세요.</p></div>
+    <div><h3>현재 신분</h3><div class="chips" id="cJob"></div></div>
+    <div><h3>거주 형태</h3><div class="chips" id="cLive"></div></div>
+    <div><h3>여가 · 취미 · 운동 · 여행</h3><div class="chips" id="cTopic"></div></div>
+    <div><h3>모드</h3><div class="chips" id="cMode"></div></div>
+    <div class="row"><button class="pri" type="submit" id="bSurvey">다음: 자가 평가</button><span class="note" id="surveyMsg"></span></div>
+    <p class="hist" id="hist" hidden></p>
+  </form>
+</section>
+
+<!-- STEP 2: self assessment -->
+<section id="vSelf" hidden>
+  <form class="panel steps" id="fSelf" style="max-width:820px">
+    <div><h2>Self Assessment</h2><p class="note" style="margin:0">자기 실력과 비슷한 단계를 고르세요. 단계가 높을수록 Q14~15에 사회 이슈·비교 문제가 나옵니다.</p></div>
+    <div class="chips lv" id="cLv"></div>
+    <div class="row"><button type="button" id="bBack1">이전</button><button class="pri" type="submit">시험 시작</button></div>
+  </form>
+</section>
+
+<!-- STEP 3: exam -->
+<section id="vExam" class="grid" hidden>
+  <div class="panel booth">
+    <div class="qno"><b id="qn">1</b>/ 15 <span id="qtype" class="pill"></span></div>
+    <svg id="art2" viewBox="0 0 400 300" aria-hidden="true"></svg>
+    <div class="row"><button class="pri" id="bPlay">▶ 질문 듣기</button><button id="bReplay">다시 듣기 (1회)</button><button id="bShow">텍스트 보기</button></div>
+    <div class="qtext hide" id="qtext">질문 텍스트는 숨겨져 있습니다.</div>
+  </div>
+  <div class="panel steps" style="gap:14px">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">내 답변</h2><div class="meta"><span>경과 <b id="qtime">0:00</b></span><span>단어 <b id="wc">0</b></span><span>권장 <b>1:30–2:00</b></span></div></div>
+    <div class="row"><button class="mic" id="bMic" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg><span id="micLbl">말하기 시작</span></button><span class="note" id="micNote">받아쓰기를 확인하는 중…</span></div>
+    <div class="partial" id="partial"></div>
+    <textarea id="ans" placeholder="영어로 답하세요. 받아쓰기 결과가 여기에 쌓이고, 직접 고칠 수도 있습니다."></textarea>
+    <p class="tip" id="tip"></p>
+    <div class="row" style="justify-content:space-between"><button id="bEnd">시험 종료</button><button class="pri" id="bNext">다음 문항 →</button></div>
+  </div>
+</section>
+
+<!-- STEP 3.5: difficulty adjust -->
+<section id="vAdj" hidden>
+  <div class="panel steps" style="max-width:820px">
+    <div><h2>난이도 재조정</h2><p style="margin:0">실제 시험처럼 7번 이후 남은 문제의 난이도를 다시 고를 수 있습니다.</p></div>
+    <div class="row"><button data-adj="-1">쉬운 질문</button><button data-adj="0" class="pri">비슷한 질문</button><button data-adj="1">어려운 질문</button></div>
+  </div>
+</section>
+
+<!-- STEP 4: report -->
+<section id="vRes" hidden>
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;align-items:end">
+      <div><p class="note" style="margin:0">예상 등급</p><div class="big" id="grade">–</div></div>
+      <div class="meta" id="stats"></div>
+    </div>
+    <div class="scale" id="scale"></div>
+    <div class="load" id="loading"><div class="spin"></div><span>Claude가 답변 15개를 채점하고 있습니다…</span></div>
+    <p id="summary" style="font-size:17px;max-width:70ch"></p>
+    <div class="cols" id="sw"></div>
+    <p class="note" id="resNote"></p>
+    <div class="row"><button class="pri" id="bAgain">새 모의고사</button><button id="bCopy">답변 전체 복사</button><span class="note" id="copyMsg"></span></div>
+  </div>
+  <h2 style="margin:32px 0 4px">문항별 피드백</h2>
+  <div id="qaList"></div>
+</section>
+<p class="note" style="margin-top:28px">비공식 연습용 모의고사입니다. 문제는 실제 시험 유형을 본떠 새로 쓴 것이며, 등급은 AI 추정치입니다.</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+
+const JOBS=['직장인','학생','구직 중 / 해당 없음'];
+const LIVES=['혼자 거주','가족과 거주','친구·룸메이트와 거주'];
+const LEVELS=['10단어 이하 단어로만 말할 수 있다','기본적인 물건·색깔·요일·음식 등을 말할 수 있다','나 자신·직장·친숙한 사람과 장소에 대해 간단한 문장으로 말할 수 있다','나 자신과 일상, 일·친구·관심사에 대해 자신 있게 대화할 수 있다','친숙한 주제와 가정·일·친구·관심사에 대해 편하게 말하고, 일어난 일을 설명할 수 있다','개인적·사회적 이슈에 대해 정확하고 자세히 토론할 수 있다'];
+const TOPICS={
+ home:{n:'집 · 거주지',q:['I would like to know where you live. Describe your home to me. What does it look like? How many rooms does it have? Tell me in as much detail as possible.','What do you usually do at home on weekdays and on weekends? Walk me through a typical day at home.','Tell me about a change in your home. Maybe you moved, or you redecorated. How was it different before and after the change?']},
+ movie:{n:'영화 보기',q:['You indicated in the survey that you like going to the movies. What kinds of movies do you like, and why do you like them?','Tell me about the last time you went to see a movie. Who did you go with, what did you see, and what did you do before and after the movie?','Tell me about a really memorable movie experience. What happened, and why was it so memorable?']},
+ music:{n:'음악 감상',q:['You said you enjoy listening to music. What kinds of music do you like, and who are some of your favorite musicians?','When and where do you usually listen to music? What devices do you use? Describe your habits in detail.','How has your taste in music changed since you were young? Give me some specific examples.']},
+ park:{n:'공원 가기',q:['Describe a park you often go to. Where is it, and what does it look like? What can you see there?','What do you usually do when you go to the park? Who do you go with, and how often?','Tell me about a memorable experience you had at a park. What happened, and how did you feel?']},
+ cafe:{n:'카페 가기',q:['Tell me about a cafe you often visit. Where is it, what does it look like, and why do you like going there?','What do you typically do at a cafe? Describe what usually happens from the moment you walk in.','Tell me about something interesting or unexpected that happened to you at a cafe.']},
+ walk:{n:'걷기 · 조깅',q:['You indicated that you go walking or jogging. Where do you usually go, and when?','How did you first start walking or jogging? Why did you start, and how has it changed over time?','Tell me about a memorable thing that happened while you were walking or jogging.']},
+ trip:{n:'국내 여행',q:['Tell me about a place in your country that you like to visit. What is it like, and why do you like it?','What do you usually do to prepare for a trip? Describe the steps, from planning to packing.','Tell me about the most memorable domestic trip you have taken. Where did you go, and what happened?']},
+ abroad:{n:'해외 여행',q:['Tell me about a country you have visited. What was it like? Describe the people, the food and the places.','What do you usually do before you travel abroad? Tell me how you prepare.','Tell me about an unexpected problem you had while traveling abroad. What happened, and how did you handle it?']},
+ cook:{n:'요리하기',q:['You said you like to cook. What kinds of dishes do you usually make, and why?','Pick one dish you cook often and explain step by step how you make it.','Tell me about a time when your cooking did not go as planned. What happened, and what did you learn?']}
+};
+const RP=[
+ {n:'영화표 예매',q:['I would like to give you a situation and ask you to act it out. You want to see a movie with a friend this weekend. Call the theater and ask three or four questions to get the information you need.','I am sorry, but there is a problem I need you to resolve. When you arrive at the theater, you find that the tickets you bought are for the wrong day. Explain the situation to the staff and offer two or three alternatives.','That is the end of the situation. Have you ever had a problem with plans you made? Tell me what happened and how you dealt with it.']},
+ {n:'호텔 예약',q:['I would like you to act out a situation. You are planning a trip and want to book a hotel room. Call the hotel and ask three or four questions about the room and the facilities.','There is a problem. When you check in, the hotel says there is no record of your reservation. Explain the situation and suggest two or three ways to solve it.','Have you ever had a problem with a reservation or booking? Tell me in detail what happened and how it was resolved.']},
+ {n:'휴대폰 구매',q:['Let me give you a situation. You want to buy a new phone. Go to an electronics store and ask the clerk three or four questions about the phone you are interested in.','Unfortunately, the phone you bought stopped working the very next day. Call the store, explain the problem, and offer two or three alternatives.','Have you ever bought something that turned out to be broken or disappointing? Tell me what happened and what you did about it.']},
+ {n:'친구와 약속',q:['Here is a situation. A friend has invited you to meet at a new cafe this weekend. Call your friend and ask three or four questions about the plan.','Something has come up and you cannot meet your friend this weekend. Leave a message explaining the situation and suggest two or three other options.','Tell me about a time when you had to cancel or change plans with someone. What happened, and how did the other person react?']}
+];
+const HARD=[
+ ['Compare the homes people lived in when you were young to the homes people live in today. What changes have there been?','What are some issues or concerns people in your country have about housing these days? Explain in detail.'],
+ ['How do people use their phones today compared to ten years ago? Describe the biggest changes.','Many people worry about spending too much time on their phones. What concerns do people have about technology, and what do you think should be done?'],
+ ['Tell me how recycling works in your country. How has it changed over the years?','What are the biggest environmental issues people in your country talk about these days? Why are they important?'],
+ ['Compare the way people traveled in the past with the way people travel today. What has changed?','Overtourism has become a problem in many famous places. What issues does it cause, and how could they be solved?']
+];
+const EASY=[
+ ['Tell me about a typical weekend for you. What do you usually do on Saturdays and Sundays?','I also like going to the park. Ask me three or four questions about the parks I go to.'],
+ ['Describe your favorite restaurant. What kind of food does it serve, and why do you like it?','I have a pet at home. Ask me three or four questions about my pet.'],
+ ['Tell me about the weather in your country. How is it different in each season?','I like to travel too. Ask me three or four questions about my travel.']
+];
+const TIPS={intro:'자기소개는 채점에 거의 반영되지 않는다고 알려져 있어요. 1분 이내로 짧게, 긴장 풀기용으로.',desc:'묘사: 위치 → 생김새 → 특징 → 내 감정 순으로. 형용사를 다양하게.',routine:'루틴: First / After that / Finally 같은 연결어로 순서를 분명하게.',past:'과거 경험: 언제·어디서·누구와 → 사건 → 결말과 느낀 점. 과거 시제를 일관되게.',rp1:'질문하기: 인사 + 상황 설명 + 질문 3~4개 + 마무리 인사. 의문문 형태를 섞어 쓰세요.',rp2:'문제 해결: 상황 설명 → 대안 2~3개 제시 → 사과/감사로 마무리.',rp3:'관련 경험: 롤플레이와 비슷한 실제 경험을 과거 시제로 이야기하세요.',comp:'비교: 과거 vs 현재를 구체적 예시 2개 이상으로 대조.',issue:'이슈: 문제 제기 → 원인 → 영향 → 내 의견/해결책. AL 등급의 핵심 문항.',ask:'질문하기: 상대에게 질문 3~4개. 의문사를 다양하게 (what, where, how often…).'};
+const TYPE_LBL={intro:'자기소개',desc:'묘사',routine:'루틴',past:'과거 경험',rp1:'롤플레이 · 질문',rp2:'롤플레이 · 문제 해결',rp3:'롤플레이 · 경험',comp:'비교',issue:'사회 이슈',ask:'질문하기'};
+const GRADES=['NL','NM','NH','IL','IM1','IM2','IM3','IH','AL'];
+
+let S={step:'survey',job:0,live:1,topics:['home','movie','music','park'],mode:'real',lv:3,adj:0,qs:[],i:0,ans:[],sec:[],left:2400,heard:[],shown:[],report:null};
+let tts=null,dic=null,speaking=false,tick=null,listening=false;
+
+/* art: interviewer at a desk with sound bars */
+function art(id){
+  const bars=Array.from({length:14},(_,k)=>`<rect x="${118+k*12}" y="248" width="7" height="${10+((k*37)%22)}" rx="2" fill="var(--blue)" style="animation-delay:${(k%5)*.12}s" transform="translate(0,${-((k*37)%22)})"/>`).join('');
+  $(id).innerHTML=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--soft)"/><stop offset="1" stop-color="color-mix(in srgb,var(--blue) 16%,var(--soft))"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#g${id})"/>
+  <rect x="40" y="28" width="320" height="190" rx="14" fill="var(--bg)" stroke="var(--line)"/>
+  <circle cx="200" cy="96" r="34" fill="#f2c7a5"/><path d="M166 92c0-26 16-40 36-40s34 14 34 36c-8-10-24-16-40-14-12 2-22 8-30 18z" fill="#2b2230"/>
+  <path d="M232 70c8 14 8 40 0 58l-8-4c6-16 6-34 0-48z" fill="#2b2230"/>
+  <circle cx="188" cy="98" r="3" fill="#2b2230"/><circle cx="212" cy="98" r="3" fill="#2b2230"/><path d="M192 112q8 6 16 0" stroke="#b5603f" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M120 218c4-44 36-70 80-70s76 26 80 70z" fill="var(--blue)"/><path d="M186 150l14 22 14-22z" fill="#fff"/>
+  <path d="M162 86a40 40 0 0 1 76 0" stroke="#3a3f4c" stroke-width="5" fill="none"/><rect x="156" y="84" width="10" height="20" rx="4" fill="#3a3f4c"/><path d="M162 104q4 16 22 16" stroke="#3a3f4c" stroke-width="3" fill="none"/>
+  <rect x="20" y="218" width="360" height="18" rx="4" fill="color-mix(in srgb,var(--ink) 70%,var(--bg))"/>
+  <g class="bars">${bars}</g>`;
+}
+
+function chips(box,name,items,type,checked){
+  $(box).innerHTML=items.map((t,k)=>`<label><input type="${type}" name="${name}" value="${k}" ${checked(k)?'checked':''}><span>${t}</span></label>`).join('');
+}
+function renderSurvey(){
+  chips('cJob','job',JOBS,'radio',k=>k==S.job);
+  chips('cLive','live',LIVES,'radio',k=>k==S.live);
+  const keys=Object.keys(TOPICS);
+  $('cTopic').innerHTML=keys.map(k=>`<label><input type="checkbox" name="tp" value="${k}" ${S.topics.includes(k)?'checked':''}><span>${TOPICS[k].n}</span></label>`).join('');
+  chips('cMode','mode',['실전 (질문 텍스트 숨김)','연습 (텍스트 · 팁 표시)'],'radio',k=>(k?'practice':'real')==S.mode);
+  $('cLv').innerHTML=LEVELS.map((t,k)=>`<label><input type="radio" name="lv" value="${k+1}" ${k+1==S.lv?'checked':''}><span><b>${k+1}</b>${t}</span></label>`).join('');
+  try{const h=JSON.parse(localStorage.getItem('opicHist')||'[]');if(h.length){$('hist').hidden=false;$('hist').textContent='지난 기록: '+h.slice(-5).map(x=>`${x.d} ${x.g}`).join(' · ');}}catch(e){}
+}
+
+function build(){
+  const tps=shuffle(S.topics).slice(0,3);
+  while(tps.length<3){const k=pick(Object.keys(TOPICS));if(!tps.includes(k))tps.push(k);}
+  const qs=[{t:'intro',q:"Let's start the interview now. Tell me a little bit about yourself."}];
+  tps.forEach(k=>TOPICS[k].q.forEach((q,j)=>qs.push({t:['desc','routine','past'][j],q,topic:TOPICS[k].n})));
+  const rp=pick(RP);rp.q.forEach((q,j)=>qs.push({t:'rp'+(j+1),q,topic:rp.n}));
+  S.qs=qs;S.ans=Array(15).fill('');S.sec=Array(15).fill(0);S.heard=Array(15).fill(0);S.shown=Array(15).fill(false);S.i=0;S.left=2400;S.adj=0;S.report=null;
+}
+function finishSet(){ // Q14-15 after adjustment
+  const lv=S.lv+S.adj,set=lv>=4?pick(HARD):pick(EASY);
+  S.qs[13]={t:lv>=4?'comp':'desc',q:set[0]};S.qs[14]={t:lv>=4?'issue':'ask',q:set[1]};
+}
+
+function show(step){
+  S.step=step;
+  for(const [v,s] of [['vSurvey','survey'],['vSelf','self'],['vExam','exam'],['vAdj','adj'],['vRes','res']])$(v).hidden=s!==step;
+  $('clockBox').hidden=!(step==='exam'||step==='adj');
+  strip();
+  if(step==='exam')openQ();else stopTimer();
+  scrollTo(0,0);
+}
+function strip(){
+  $('strip').innerHTML=Array.from({length:15},(_,k)=>{const c=S.step==='res'||k<S.i&&S.qs.length?'done':k===S.i&&S.step==='exam'?'now':'';return `<i class="${c} ${k===7?'sep':''}" title="Q${k+1}"></i>`;}).join('');
+}
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function startTimer(){
+  stopTimer();
+  tick=setInterval(()=>{S.left--;S.sec[S.i]++;$('clock').textContent=fmt(Math.max(0,S.left));$('qtime').textContent=fmt(S.sec[S.i]);if(S.left<=0){finish();}},1000);
+}
+function stopTimer(){clearInterval(tick);tick=null;}
+
+function openQ(){
+  const q=S.qs[S.i];
+  $('qn').textContent=S.i+1;$('qtype').textContent=TYPE_LBL[q.t]+(q.topic?' · '+q.topic:'');
+  $('ans').value=S.ans[S.i];$('partial').textContent='';
+  $('qtime').textContent=fmt(S.sec[S.i]);$('clock').textContent=fmt(S.left);
+  const practice=S.mode==='practice';
+  setText(practice||S.shown[S.i]);
+  $('bShow').hidden=practice;
+  $('tip').textContent=TIPS[q.t];$('tip').hidden=!practice;
+  $('bNext').textContent=S.i===14?'제출하고 채점 →':'다음 문항 →';
+  updWC();updPlay();startTimer();
+}
+function setText(on){const el=$('qtext');el.classList.toggle('hide',!on);el.textContent=on?S.qs[S.i].q:'질문 텍스트는 숨겨져 있습니다. 실전에서는 듣기만 가능해요.';}
+function updPlay(){
+  const h=S.heard[S.i];
+  $('bPlay').disabled=h>0||speaking;$('bReplay').disabled=h!==1||speaking;
+  $('bPlay').textContent=speaking?'재생 중…':'▶ 질문 듣기';
+}
+function updWC(){const n=($('ans').value.match(/[A-Za-z']+/g)||[]).length;$('wc').textContent=n;}
+
+async function say(){
+  const text=S.qs[S.i].q;
+  if(listening&&dic){try{await dic.stop();}catch(e){}}
+  S.heard[S.i]++;speaking=true;updPlay();$('art2').parentNode.classList.add('talk');
+  const done=()=>{speaking=false;$('art2').parentNode.classList.remove('talk');updPlay();};
+  if(tts){
+    try{await tts.speak(text,{voice:'rounded',language:'en',rate:.95});}catch(e){if(e&&e.code==='not_granted'){tts=null;return fallback(text,done);}setText(true);}
+    done();return;
+  }
+  fallback(text,done);
+}
+function fallback(text,done){
+  const ss=window.speechSynthesis;
+  if(!ss){setText(true);done();return;}
+  try{ss.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.95;u.onend=done;u.onerror=()=>{setText(true);done();};ss.speak(u);}catch(e){setText(true);done();}
+}
+
+function save(){S.ans[S.i]=$('ans').value;}
+async function next(){
+  if(listening&&dic){try{await dic.stop();}catch(e){}}
+  save();
+  if(S.i===6){S.i=7;stopTimer();show('adj');return;}
+  if(S.i===14){finish();return;}
+  S.i++;show('exam');
+}
+function finish(){save();stopTimer();if(listening&&dic)dic.stop().catch(()=>{});show('res');report();}
+
+/* ---------- report ---------- */
+function stats(){
+  const words=S.ans.map(a=>(a.match(/[A-Za-z']+/g)||[]).length),tot=words.reduce((a,b)=>a+b,0),used=2400-Math.max(0,S.left);
+  return {words,tot,avg:Math.round(tot/15),used};
+}
+function heuristic(st){ // rough fallback by length
+  const a=st.avg;return a<10?0:a<25?1:a<40?2:a<55?3:a<70?4:a<90?5:a<110?6:a<140?7:8;
+}
+function drawScale(g){$('scale').innerHTML=GRADES.map(x=>`<div class="${x===g?'hit':''}">${x}</div>`).join('');}
+async function report(){
+  const st=stats();
+  $('stats').innerHTML=`<span>총 단어 <b>${st.tot}</b></span><span>문항 평균 <b>${st.avg}</b>단어</span><span>사용 시간 <b>${fmt(st.used)}</b></span><span>답변한 문항 <b>${S.ans.filter(a=>a.trim()).length}/15</b></span>`;
+  if(S.report){renderReport(S.report);return;}
+  $('loading').hidden=false;$('summary').textContent='';$('sw').innerHTML='';$('resNote').textContent='';
+  renderQA(null);drawScale('');$('grade').textContent='…';
+  let sample=null;try{sample=await claude?.use?.('sample');}catch(e){}
+  if(!sample){return local(st,'AI 채점을 이 화면에서 쓸 수 없어 답변 길이로만 간이 추정했습니다.');}
+  const prompt=`You are a certified OPIc (ACTFL Oral Proficiency Interview by computer) rater. The test taker answered 15 questions. Answers are speech-to-text transcripts or typed text, so ignore punctuation and capitalization; judge fluency, length, structure, vocabulary range, grammar accuracy, tense control, and task completion (role-play, comparison, issue questions). Q1 (self-introduction) counts very little.
+Self-assessment level: ${S.lv+S.adj} of 6.
+Rating scale: NL, NM, NH, IL, IM1, IM2, IM3, IH, AL. Empty or very short answers pull the grade down strongly.
+
+${S.qs.map((q,k)=>`Q${k+1} [${q.t}] ${q.q}\nANSWER: ${S.ans[k].trim()||'(no answer)'}`).join('\n\n')}
+
+Return ONLY JSON, all feedback text written in Korean except "better" which is English:
+{"grade":"IM2","summary":"2-3 sentence overall verdict in Korean","strengths":["..",".."],"improvements":["..","..",".."],"items":[{"n":1,"score":3,"comment":"1-2 sentences in Korean","better":"an improved model answer in natural spoken English, 60-110 words, building on what the test taker said"}]}
+items must have 15 entries; score is 1-5.`;
+  try{
+    const r=await sample.json(prompt,{modelTier:'default'});
+    if(!r||!GRADES.includes(r.grade))throw new Error('bad');
+    S.report=r;renderReport(r);
+    try{const h=JSON.parse(localStorage.getItem('opicHist')||'[]');const d=new Date();h.push({d:`${d.getMonth()+1}/${d.getDate()}`,g:r.grade});localStorage.setItem('opicHist',JSON.stringify(h.slice(-20)));}catch(e){}
+  }catch(e){local(st,e&&e.code==='not_granted'?'AI 채점이 허용되지 않아 답변 길이로만 간이 추정했습니다.':'AI 채점에 실패해 답변 길이로만 간이 추정했습니다. 잠시 후 새로고침 없이 아래 버튼으로 다시 시도할 수 있어요.',true);}
+}
+function local(st,msg,retry){
+  $('loading').hidden=true;const g=GRADES[heuristic(st)];$('grade').textContent=g;drawScale(g);
+  $('summary').textContent='간이 추정: 문항당 평균 단어 수 기준입니다. 실제 등급은 문법·어휘·구성까지 봅니다.';
+  $('resNote').textContent=msg;
+  if(retry){const b=document.createElement('button');b.textContent='AI 채점 다시 시도';b.onclick=()=>{b.remove();report();};$('resNote').append(' ',b);}
+}
+function renderReport(r){
+  $('loading').hidden=true;$('grade').textContent=r.grade;drawScale(r.grade);
+  $('summary').textContent=r.summary||'';
+  const list=(t,a)=>`<div class="panel" style="background:var(--soft);border:0"><h3>${t}</h3><ul>${(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  $('sw').innerHTML=list('잘한 점',r.strengths)+list('보완할 점',r.improvements);
+  $('resNote').textContent='Claude의 추정 등급입니다. 실제 시험 결과와 다를 수 있습니다.';
+  renderQA(r.items||[]);
+}
+function renderQA(items){
+  $('qaList').innerHTML=S.qs.map((q,k)=>{
+    const it=items&&items.find(x=>+x.n===k+1);
+    return `<div class="qa"><div><h3>Q${k+1} <span class="pill">${TYPE_LBL[q.t]}</span>${it?` <span class="pill">${esc(it.score)}/5</span>`:''}</h3><p class="note" style="margin:0 0 8px">${esc(q.q)}</p><div class="ans">${esc(S.ans[k].trim()||'(답변 없음)')}</div></div>
+    <div>${it?`<p style="margin:0 0 8px">${esc(it.comment)}</p><div class="better">${esc(it.better)}</div>`:`<p class="tip">${TIPS[q.t]}</p>`}</div></div>`;
+  }).join('');
+}
+
+/* ---------- events ---------- */
+$('fSurvey').addEventListener('submit',e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  const tp=f.getAll('tp');if(tp.length<3){$('surveyMsg').textContent='주제를 3개 이상 골라 주세요.';return;}
+  S.job=+f.get('job');S.live=+f.get('live');S.topics=tp;S.mode=f.get('mode')==='1'?'practice':'real';$('surveyMsg').textContent='';show('self');
+});
+$('fSelf').addEventListener('submit',e=>{e.preventDefault();S.lv=+new FormData(e.target).get('lv');build();finishSet();show('exam');});
+$('bBack1').onclick=()=>show('survey');
+$('bPlay').onclick=say;$('bReplay').onclick=say;
+$('bShow').onclick=()=>{S.shown[S.i]=true;setText(true);};
+$('ans').addEventListener('input',()=>{save();updWC();});
+$('bNext').onclick=next;
+$('bEnd').onclick=()=>{$('bEnd').textContent==='정말 종료?'?finish():($('bEnd').textContent='정말 종료?',setTimeout(()=>$('bEnd').textContent='시험 종료',3000));};
+document.querySelectorAll('[data-adj]').forEach(b=>b.onclick=()=>{S.adj=+b.dataset.adj;finishSet();show('exam');});
+$('bAgain').onclick=()=>{S.report=null;S.qs=[];S.i=0;show('survey');renderSurvey();};
+$('bCopy').onclick=()=>{
+  const t=S.qs.map((q,k)=>`Q${k+1}. ${q.q}\nA: ${S.ans[k]}`).join('\n\n');
+  navigator.clipboard.writeText(t).then(()=>$('copyMsg').textContent='복사했어요.',()=>$('copyMsg').textContent='복사가 막혀 있어요.');
+};
+$('bMic').onclick=()=>{
+  if(!dic)return;
+  if(listening){dic.stop().catch(()=>{});return;}
+  if(speaking){tts?.stop?.();window.speechSynthesis?.cancel();}
+  dic.start().catch(e=>{$('micNote').textContent=e&&e.code==='not_granted'?'마이크 권한이 없어 타이핑으로 답해 주세요.':'받아쓰기를 시작하지 못했어요. 다시 눌러 보세요.';if(e&&e.code==='not_granted')$('bMic').hidden=true;});
+};
+
+function start(data){
+  if(data&&data.step)S=Object.assign(S,data);
+  art('art1');art('art2');renderSurvey();
+  if(S.step==='exam'||S.step==='adj'||S.step==='res'){show(S.step);if(S.step==='res')report();}else show(S.step);
+  window.claude?.hot?.snapshot?.(()=>{save&&S.step==='exam'&&(S.ans[S.i]=$('ans').value);return S;});
+  (async()=>{
+    try{tts=await window.claude?.use?.('tts');}catch(e){}
+    try{dic=await window.claude?.use?.('dictation');}catch(e){}
+    if(dic){
+      $('bMic').hidden=false;$('micNote').textContent='누르고 말한 뒤 다시 눌러 멈추세요.';
+      dic.onPartial(({text})=>{$('partial').textContent=text;});
+      dic.onFinal(({text})=>{const a=$('ans');a.value=(a.value.trim()+' '+text).trim();$('partial').textContent='';save();updWC();});
+      dic.onState(({state})=>{listening=state==='listening';$('bMic').classList.toggle('on',listening);$('micLbl').textContent=listening?'듣는 중… 눌러서 멈춤':'말하기 시작';});
+    }else $('micNote').textContent='이 화면에서는 받아쓰기를 쓸 수 없어요. 답을 타이핑해 주세요 (Chrome·Claude 데스크톱 앱에서 마이크 사용 가능).';
+  })();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
